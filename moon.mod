@@ -1,6 +1,6 @@
 name = "qqq66668/moon_icc"
 
-version = "0.3.2"
+version = "0.3.3"
 
 readme = "README.md"
 

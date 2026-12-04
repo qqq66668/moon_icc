@@ -14,10 +14,37 @@
 | `named_lab.icc` | 本仓库合成，生成脚本 `tools/gen_named_profile.py` | 本仓库自有产物，**无第三方版权**（`nmcl` 类，PCS 为 `Lab `） |
 | `named_xyz.icc` | 同上 | 同上（PCS 为 `XYZ `，与 `named_lab.icc` 同一组色名与设备坐标） |
 
-> **关于前两个带第三方版权的文件（`srgb.icc` / `cmyk_printer.icc`）**：
+> **关于三个带第三方版权的文件（`srgb.icc` / `display.icc` / `cmyk_printer.icc`）**：
 > 它们随 Windows 驱动/ICC 生态分发，此处仅作为**测试输入**（读取，不修改、不再分发派生作品），
 > 版权与许可归各自权利人所有；本项目**不对这些文件主张任何权利**。
 > 如需完全避免第三方资源，可改用 `tools/gen_*` 生成的合成 profile 替换（代价是失去真实 profile 的覆盖）。
+
+## Windows 来源文件的再分发许可说明（重要）
+
+三个来自 Windows 系统的 profile（`srgb.icc`、`display.icc`、`cmyk_printer.icc`）
+**在再分发许可上是有瑕疵的，本节如实说明**：
+
+| 文件 | 文件内 `cprt` 声明 | 再分发状况 |
+|---|---|---|
+| `srgb.icc` | "Copyright (c) 1998 Hewlett-Packard Company" | **未找到 HP 或 Microsoft 就该文件发布的、允许在本项目 Apache-2.0 仓库内再分发的明文许可**。它的分发依附于 Windows / ICC 生态，不是独立授权的开源素材。 |
+| `display.icc` | "No copyright. Created with DisplayCAL 3.8.9.3 and ArgyllCMS 2.1.2" | 文件明确**未主张版权**（"No copyright"），再分发风险最低；但它由本机校色软件生成，其生成工具（DisplayCAL / ArgyllCMS）的许可不约束**输出产物**。 |
+| `cmyk_printer.icc` | "Copyright (c) 2000 Microsoft Corporation" | **未找到 Microsoft 就该文件发布的、允许在第三方仓库再分发的明文许可**。 |
+
+**结论与处置**：
+
+1. 本项目对这些文件**只做读取，不修改、不再分发其派生作品**，且**不对其主张任何权利**；
+2. 它们是「测试夹具」，不是项目的交付内容；即使移除，项目功能与测试的主体（合成 profile +
+   Little-CMS 的 MIT 授权 `test4.icc`）仍然成立；
+3. **若要彻底消除该许可瑕疵**，执行下列命令即可用合成夹具替换（会失去真实 Windows profile 的覆盖，
+   但 `srgb.icc` 可由 `tools/gen_*` 造出等价的 matrix/TRC 样本，`cmyk_printer.icc` 可由
+   `test4.icc`（MIT）与合成的 CMYK LUT 样本替代）：
+
+   ```bash
+   # 列出当前依赖这三个文件的测试，逐个改写为合成夹具
+   grep -rn "srgb.icc\|display.icc\|cmyk_printer.icc" --include=*.mbt .
+   ```
+
+4. **若后续要求完全无第三方素材**，应优先做第 3 条，而不是给这三个文件补一个不存在的许可证声明。
 
 ## 为什么需要 `test4.icc`
 

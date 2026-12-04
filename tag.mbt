@@ -241,28 +241,30 @@ fn evaluate_parametric(p : Array[Double], x : Double) -> Double {
       }
     }
     4 => {
-      // Y = (aX + b)^g  for X >= -b/a
-      // Y = cX          for X <  -b/a
+      // ICC.1:2010-12 表 68，函数类型 2：
+      // Y = (aX + b)^g + c   for X >= -b/a
+      // Y = c               for X <  -b/a
       let a = p[1]
       let b = p[2]
       let c = p[3]
       let breakpoint = if a == 0.0 { 0.0 } else { -b / a }
       if x >= breakpoint {
-        @math.pow(a * x + b, g)
+        @math.pow(a * x + b, g) + c
       } else {
-        c * x
+        c
       }
     }
     5 => {
-      // Y = (aX + b)^g + e  for X >= d
-      // Y = cX + f          for X <  d
-      // 该形式只给了 e 与 f 中的 e（参数为 g,a,b,c,d,e）；f 取 0。
+      // ICC.1:2010-12 表 68，函数类型 3（参数为 g,a,b,c,d，共 5 个）：
+      // Y = (aX + b)^g   for X >= d
+      // Y = cX           for X <  d
+      // 注意：类型 3 没有常数项 e/f，只有 5 个参数。
       let a = p[1]
       let b = p[2]
       let c = p[3]
       let d = p[4]
       if x >= d {
-        @math.pow(a * x + b, g) + p[5]
+        @math.pow(a * x + b, g)
       } else {
         c * x
       }
