@@ -28,11 +28,11 @@ fn build_minimal_profile(
   // 8..11 version = 2.1.0.0 -> 0x02100000
   buf.write_uint_be((0x02100000 : UInt32))
   // 12..15 deviceClass
-  buf.write_bytes(@utf8.encode(device_class))
+  buf.write_bytesview(@utf8.encode(device_class))
   // 16..19 colorSpace
-  buf.write_bytes(@utf8.encode(color_space))
+  buf.write_bytesview(@utf8.encode(color_space))
   // 20..23 pcs
-  buf.write_bytes(@utf8.encode(pcs))
+  buf.write_bytesview(@utf8.encode(pcs))
   // 24..35 dateTime = 2024-03-08 12:34:56（6 个 u16，共 12 字节）
   buf.write_uint16_be((2024 : UInt32).to_uint16())
   buf.write_uint16_be((3 : UInt32).to_uint16())
@@ -41,9 +41,9 @@ fn build_minimal_profile(
   buf.write_uint16_be((34 : UInt32).to_uint16())
   buf.write_uint16_be((56 : UInt32).to_uint16())
   // 36..39 signature
-  buf.write_bytes(@utf8.encode(signature))
+  buf.write_bytesview(@utf8.encode(signature))
   // 40..43 platform
-  buf.write_bytes(b"MSFT")
+  buf.write_bytesview(b"MSFT")
   // 44..47 flags
   buf.write_uint_be((0 : UInt32))
   // 48..51 manufacturer
@@ -165,14 +165,14 @@ fn build_profile_with_tags(
   buf.write_uint_be(total.reinterpret_as_uint())
   buf.write_uint_be((0 : UInt32))
   buf.write_uint_be((0x02100000 : UInt32))
-  buf.write_bytes(b"mntr")
-  buf.write_bytes(b"RGB ")
-  buf.write_bytes(b"XYZ ")
+  buf.write_bytesview(b"mntr")
+  buf.write_bytesview(b"RGB ")
+  buf.write_bytesview(b"XYZ ")
   for i = 0; i < 6; i = i + 1 {
     buf.write_uint16_be((2024 : UInt32).to_uint16())
   }
-  buf.write_bytes(b"acsp")
-  buf.write_bytes(b"MSFT")
+  buf.write_bytesview(b"acsp")
+  buf.write_bytesview(b"MSFT")
   // 44..47 flags
   buf.write_uint_be((0 : UInt32))
   // 48..51 manufacturer
@@ -201,7 +201,7 @@ fn build_profile_with_tags(
   buf.write_uint_be(count.reinterpret_as_uint())
   for t in tags {
     let (sig, offset, size) = t
-    buf.write_bytes(@utf8.encode(sig))
+    buf.write_bytesview(@utf8.encode(sig))
     buf.write_uint_be(offset.reinterpret_as_uint())
     buf.write_uint_be(size.reinterpret_as_uint())
   }

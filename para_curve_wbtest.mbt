@@ -22,7 +22,7 @@ fn make_para_profile(function_type : Int32, params : Array[Double]) -> Bytes {
   let put_u16 = fn(v : Int32) {
     buf.write_uint16_be(v.reinterpret_as_uint().to_uint16())
   }
-  let put_sig = fn(s : String) { buf.write_bytes(@utf8.encode(s)) }
+  let put_sig = fn(s : String) { buf.write_bytesview(@utf8.encode(s)) }
   put_u32(total) // size
   put_u32(0) // cmmType
   put_u32(0x04300000) // version 4.3
