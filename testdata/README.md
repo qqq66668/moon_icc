@@ -11,6 +11,8 @@
 | `cmyk_printer.icc` | 同上目录的打印机 profile（v2.0，CMYK，PCS 为 Lab） | `desc`＝"Agfa : Swop Standard"；`cprt`＝**"Copyright (c) 2000 Microsoft Corporation"** |
 | `test4.icc` | [Little-CMS](https://github.com/mm2/Little-CMS) 仓库 `testbed/test4.icc`，**pin 至 commit `3b7adc1a6cbd1001df6bf12612a5daaac790fa97`**（`master` 分支；该文件最后一次变更为 2011-05-26，此后内容未变） | Little-CMS 以 **MIT 许可**发布（声明全文见本文件末尾）；profile 自带 `desc`＝"Test profile, not suitable for real use" |
 | `xyz_lut.icc` | 本仓库合成，生成脚本 `tools/gen_xyz_lut_profile.py` | 本仓库自有产物，**无第三方版权** |
+| `synth_srgb.icc` | 本仓库合成，生成脚本 `tools/gen_matrix_trc_profile.py` | 本仓库自有产物，**无第三方版权**（标准 sRGB 原色与 TRC 公式，未复制任何第三方 profile 数据） |
+| `synth_cmyk.icc` | 本仓库合成，生成脚本 `tools/gen_cmyk_lut_profile.py` | 本仓库自有产物，**无第三方版权**（解析式油墨模型，`mft2` A2B0/B2A0） |
 | `named_lab.icc` | 本仓库合成，生成脚本 `tools/gen_named_profile.py` | 本仓库自有产物，**无第三方版权**（`nmcl` 类，PCS 为 `Lab `） |
 | `named_xyz.icc` | 同上 | 同上（PCS 为 `XYZ `，与 `named_lab.icc` 同一组色名与设备坐标） |
 
@@ -36,13 +38,38 @@
 2. 它们是「测试夹具」，不是项目的交付内容；即使移除，项目功能与测试的主体（合成 profile +
    Little-CMS 的 MIT 授权 `test4.icc`）仍然成立；
 3. **若要彻底消除该许可瑕疵**，执行下列命令即可用合成夹具替换（会失去真实 Windows profile 的覆盖，
-   但 `srgb.icc` 可由 `tools/gen_*` 造出等价的 matrix/TRC 样本，`cmyk_printer.icc` 可由
-   `test4.icc`（MIT）与合成的 CMYK LUT 样本替代）：
+   但替代样本由本仓库脚本从公开定义重算，不含第三方数据）：
 
    ```bash
-   # 列出当前依赖这三个文件的测试，逐个改写为合成夹具
+   # 1) 生成等价的 matrix/TRC 样本（标准 sRGB 原色 + 1024 项 TRC）
+   python tools/gen_matrix_trc_profile.py    # -> testdata/synth_srgb.icc
+
+   # 2) 生成 CMYK LUT 样本（解析式油墨模型，mft2 A2B0/B2A0）
+   python tools/gen_cmyk_lut_profile.py      # -> testdata/synth_cmyk.icc
+
+   # 3) 列出当前依赖这三个 Windows 文件的测试，逐个改写为合成夹具
    grep -rn "srgb.icc\|display.icc\|cmyk_printer.icc" --include=*.mbt .
    ```
+
+   2026-12-07 在仓库根目录执行上述命令，命中位置（按文件归并）为：
+
+   | 测试文件 | 依赖的文件 |
+   |---|---|
+   | `conformance_wbtest.mbt` | `srgb.icc`、`display.icc`、`cmyk_printer.icc`（设备类矩阵） |
+   | `clut_wbtest.mbt` | `cmyk_printer.icc`、`srgb.icc` |
+   | `cross_link_wbtest.mbt`、`cross_link_golden_wbtest.mbt` | `srgb.icc`、`cmyk_printer.icc` |
+   | `gamut_device_wbtest.mbt` | `srgb.icc`、`display.icc`、`cmyk_printer.icc` |
+   | `header_wbtest.mbt` | `srgb.icc`、`display.icc`、`cmyk_printer.icc` |
+   | `intent_wbtest.mbt` | `srgb.icc`、`cmyk_printer.icc` |
+   | `link_wbtest.mbt`、`link_golden_wbtest.mbt` | `srgb.icc`、`display.icc`、`cmyk_printer.icc` |
+   | `named_color_wbtest.mbt` | `srgb.icc`（负例：无 `ncl2`） |
+   | `proofing_wbtest.mbt` | `srgb.icc`、`display.icc`、`cmyk_printer.icc` |
+   | `transform_wbtest.mbt` | `srgb.icc`、`display.icc`、`cmyk_printer.icc` |
+
+   迁移时应按此表逐文件替换：matrix/TRC 用途改用 `synth_srgb.icc`，CMYK LUT 用途改用
+   `synth_cmyk.icc`（真实 v4 LUT 仍保留 MIT 的 `test4.icc`），并同步更新
+   `CONFORMANCE.md` 中引用这些样本的数字。`display.icc` 的文件内声明为
+   "No copyright"，替换优先级低于 `srgb.icc` / `cmyk_printer.icc`。
 
 4. **若后续要求完全无第三方素材**，应优先做第 3 条，而不是给这三个文件补一个不存在的许可证声明。
 

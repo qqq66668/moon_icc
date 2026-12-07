@@ -12,7 +12,7 @@
 ```bash
 moon run cmd/main --target wasm-gc -- conformance                 # 打印覆盖矩阵
 moon run cmd/main --target wasm-gc -- conformance testdata/xxx.icc # 检查单个 profile 的必需 tag
-moon test --target wasm-gc                                        # 104 项测试
+moon test --target wasm-gc                                        # 111 项测试
 ```
 
 ## 1. 目标规范版本
@@ -153,7 +153,7 @@ moon test --target wasm-gc                                        # 104 项测�
 
 | 数字 | 命令 |
 |---|---|
-| 测试用例数（104） | `moon test --target wasm-gc`、`moon test --target js` |
+| 测试用例数（111） | `moon test --target wasm-gc`、`moon test --target js` |
 | 门禁（fmt / check / build） | `moon fmt --check`、`moon check --target wasm-gc --deny-warn`、`moon build --target wasm-gc` |
 | 提交数 | `git rev-list --count HEAD` |
 | 版本号 | `moon.mod` 的 `version`，并与 `~/.moon/registry/index/user/qqq66668/moon_icc.index` 末行比对 |

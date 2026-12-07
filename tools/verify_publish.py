@@ -115,13 +115,15 @@ def main():
         shutil.copy(os.path.join(ROOT, "testdata", name), os.path.join(WORK, name))
 
     print(f"[1/4] 全新工程：{WORK}")
-    print(f"[2/4] moon add {spec} / moonbitlang/x")
+    print(f"[2/4] moon add {spec} / moonbitlang/x@0.5.5")
     code, out = run(["moon", "add", spec], WORK)
     print("      " + out.strip().replace("\n", "\n      ")[-500:])
     if code != 0:
         print("❌ moon add 失败——包可能不存在或依赖声明有问题")
         return 1
-    code, out = run(["moon", "add", "moonbitlang/x"], WORK)
+    # 固定到 moon_icc 声明的 x 版本：最新 x 可能依赖新版 core（如 core/simd），
+    # 在旧工具链上会解依赖失败，不能把工具链差异误判成包不可用。
+    code, out = run(["moon", "add", "moonbitlang/x@0.5.5"], WORK)
     print("      " + out.strip().replace("\n", "\n      ")[-300:])
     if code != 0:
         print("❌ 添加 moonbitlang/x 失败")

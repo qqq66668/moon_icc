@@ -771,7 +771,7 @@ ICC 规范（ISO 15076-1 / ICC.1）全程使用**大端序**，且大量使用 1
 ## 测试与验证
 
 ```
-moon test --target wasm-gc     # 104 项测试
+moon test --target wasm-gc     # 111 项测试
 moon test --target js          # 同一套测试，js 后端
 moon test --target native      # 同一套测试，native 后端（本机 Windows 缺 MSVC，以 CI 为准）
 python tools/diff_oracle.py wasm-gc    # 外部 oracle 差分

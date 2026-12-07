@@ -9,6 +9,47 @@
 该索引每行一个版本，含 `created_at`、`checksum`、`license`、`repository`、
 `preferred-target` 与依赖声明。下文的时间均取自该索引，不是估计值。
 
+## 0.3.4 — 2026-12-04
+
+注册表 `created_at`：`2026-12-04T04:41:14Z`
+
+**变更**
+
+- CI 兼容：`buffer.write_bytes` 在新版工具链已弃用，`--deny-warn` 会当错误；
+  `header_wbtest.mbt` 与 `para_curve_wbtest.mbt` 改用 `write_bytesview`。
+- 本版本包含 0.3.3 的全部 `para` 修复，是**正式验收驳回项对应的可发布版本**。
+
+**验证**
+
+- `moon test --target wasm-gc` 与 `--target js` 各 **111/111**；
+  `moon fmt --check` / `moon check --target wasm-gc --deny-warn` / `moon build` 全 0 退出。
+- CI run `47268376819`（head `1724dcd`）success。
+- 独立复核（2026-12-07）：注册表 `0.3.4` 在全新工程 `moon add` 后可独立运行；
+  从发布快照复制的包内测试在 wasm-gc / js 各 **111/111**。
+
+## 0.3.3 — 2026-12-04
+
+注册表 `created_at`：`2026-12-04T04:33:19Z`
+
+**修复（正式验收驳回项）**
+
+- `para` 函数类型 3（5 参数 `g,a,b,c,d`）：删除对 `p[5]` 的访问，
+  按 ICC.1:2010-12 表 68 改为 `Y=(aX+b)^g (X>=d)` / `Y=cX (X<d)`，不再越界崩溃。
+- `para` 函数类型 2（4 参数 `g,a,b,c`）：补上常数项，改为
+  `Y=(aX+b)^g+c (X>=-b/a)` / `Y=c (X<-b/a)`，修复黑位不归零与整体偏色。
+- 新增 `para_curve_wbtest.mbt` 7 条用例：类型 0..4 上下段与断点、真实 sRGB
+  连续性（X=0 / 0.5 / 1.0）、0..1 区间每类型 101 点扫描。
+- `testdata/README.md` 补 Windows 来源 profile 的再分发许可说明（如实记录
+  `srgb.icc` / `cmyk_printer.icc` 未找到允许再分发的明文许可）。
+
+**验证**
+
+- 测试 104 → **111**，双后端全绿。
+- 变异：去掉类型 2 的 `+c` → 2 条变红（sRGB 黑位 8.33487e-4）；
+  恢复类型 3 的 `p[5]` → 2 条变红（运行时数组越界，`tag.mbt:267`）。
+- 该版本仍保留 `write_bytes` 弃用调用，`--deny-warn` 在新工具链会失败，
+  由 0.3.4 修正。
+
 ## 0.3.2 — 2026-10-31
 
 **变更**
